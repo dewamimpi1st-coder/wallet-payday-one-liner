@@ -32,27 +32,59 @@ const opening = "Yesterday you promised to save me; 24 hours later I'm holding";
 const leftovers = "$11.40, two expired coupons,";
 const punchline = "and a receipt for a 'small treat' that needed its own bag.";
 
-const confession: string = [opening, leftovers, punchline].join(" ");
+function assemble(parts: string[]): string {
+  let built = "";
+  for (let index = 0; index < parts.length; index += 1) {
+    if (index === 0) {
+      built = parts[index];
+    } else {
+      built = built + " " + parts[index];
+    }
+  }
+  return built;
+}
+
+const confession: string = assemble([opening, leftovers, punchline]);
+
+function countBreaks(line: string): number {
+  let breaks = 0;
+  for (let index = 0; index < line.length; index += 1) {
+    if (line[index] === "\n") {
+      breaks += 1;
+    }
+  }
+  return breaks;
+}
 
 function audit(line: string): void {
+  const problems: string[] = [];
   if (line.trim().length === 0) {
-    throw new Error("the wallet stayed silent");
+    problems.push("the wallet stayed silent");
   }
   if (line.length >= 200) {
-    throw new Error(`confession runs ${line.length} characters, too long`);
+    problems.push(`confession runs ${line.length} characters, too long`);
   }
-  const breaks = line.split("\n").length - 1;
-  if (breaks > 0) {
-    throw new Error("one line only, wallet");
+  if (countBreaks(line) > 0) {
+    problems.push("one line only, wallet");
+  }
+  for (const problem of problems) {
+    throw new Error(problem);
   }
 }
 
-function emit(line: string): void {
+function saveToOutput(line: string): boolean {
   const folder = "/output";
   try {
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "entry.txt"), `${line}\n`, "utf8");
+    return true;
   } catch {
+    return false;
+  }
+}
+
+function emit(line: string): void {
+  if (!saveToOutput(line)) {
     process.stderr.write("note: /output not writable here, stdout only\n");
   }
   process.stdout.write(`${line}\n`);
