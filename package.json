@@ -1,0 +1,1 @@
+{"description":"One honest line from your wallet, the day after payday.","license":"MIT","name":"wallet-payday-one-liner","private":true,"scripts":{"start":"node --experimental-strip-types main.ts"},"type":"module","version":"1.0.0"}
